@@ -83,8 +83,9 @@ class ForeheadViewModel(
     }
 
     private fun tickCountdown(deltaMs: Long) {
+        val safeDelta = deltaMs.coerceAtLeast(0L)
         val prevDigit = ForeheadEngine.countdownDigit(countdownRemainingMs)
-        countdownRemainingMs = (countdownRemainingMs - deltaMs).coerceAtLeast(0L)
+        countdownRemainingMs = (countdownRemainingMs - safeDelta).coerceAtLeast(0L)
         if (countdownRemainingMs == 0L) {
             tiltDetector.reset()
             val firstPrompt = deck?.next().orEmpty()
@@ -108,8 +109,9 @@ class ForeheadViewModel(
     }
 
     private fun tickActiveRound(deltaMs: Long) {
+        val safeDelta = deltaMs.coerceAtLeast(0L)
         if (flashRemainingMs > 0L) {
-            flashRemainingMs = (flashRemainingMs - deltaMs).coerceAtLeast(0L)
+            flashRemainingMs = (flashRemainingMs - safeDelta).coerceAtLeast(0L)
             if (flashRemainingMs == 0L && _uiState.value.activeFlash != null) {
                 val nextPrompt = deck?.next().orEmpty()
                 _uiState.update {
@@ -122,7 +124,7 @@ class ForeheadViewModel(
         }
 
         val prev = roundRemainingMs.longValue
-        val next = (prev - deltaMs).coerceAtLeast(0L)
+        val next = (prev - safeDelta).coerceAtLeast(0L)
         roundRemainingMs.longValue = next
 
         val prevSec = (prev - 1L).coerceAtLeast(0L) / 1000L

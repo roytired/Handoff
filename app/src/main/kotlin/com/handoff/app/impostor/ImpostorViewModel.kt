@@ -138,7 +138,7 @@ class ImpostorViewModel(
     fun advanceToNextPlayer() {
         val state = _uiState.value
         val round = state.round ?: return
-        if (state.phase != ImpostorPhase.PASS_AND_PEEK || !state.hasCurrentPlayerPeeked) return
+        if (state.phase != ImpostorPhase.PASS_AND_PEEK || !state.hasCurrentPlayerPeeked || state.isPeeking) return
 
         soundPlayer.play(SoundEffect.CLICK)
         hapticPlayer.perform(HapticPattern.CLICK)
@@ -173,6 +173,7 @@ class ImpostorViewModel(
     }
 
     fun resetDiscussionTimer() {
+        if (_uiState.value.phase != ImpostorPhase.DISCUSS) return
         soundPlayer.play(SoundEffect.CLICK, 0.75f)
         hapticPlayer.perform(HapticPattern.TICK)
         discussionRemainingMs.longValue = ImpostorEngine.DEFAULT_DISCUSSION_MS

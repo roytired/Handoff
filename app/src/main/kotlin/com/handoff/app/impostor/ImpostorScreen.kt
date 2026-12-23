@@ -1,5 +1,6 @@
 package com.handoff.app.impostor
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -69,6 +70,10 @@ fun ImpostorScreen(
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    BackHandler(enabled = uiState.phase != ImpostorPhase.SETUP) {
+        viewModel.returnToSetup()
+    }
 
     KeepScreenOnEffect(
         enabled = uiState.phase == ImpostorPhase.PASS_AND_PEEK ||

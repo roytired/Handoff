@@ -1,5 +1,6 @@
 package com.handoff.app.contact
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.font.FontWeight
@@ -71,6 +73,10 @@ fun ContactScreen(
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    BackHandler(enabled = uiState.isContactCountdownOpen) {
+        viewModel.onContactBlocked()
+    }
 
     KeepScreenOnEffect(enabled = uiState.phase == ContactPhase.REVEAL)
 
@@ -471,6 +477,16 @@ private fun ContactCountdownOverlay(
         modifier = Modifier
             .fillMaxSize()
             .background(HandoffColors.Background.copy(alpha = 0.92f))
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        event.changes.forEach { change ->
+                            if (!change.isConsumed) change.consume()
+                        }
+                    }
+                }
+            }
             .padding(HandoffShapes.ScreenPadding),
         contentAlignment = Alignment.Center,
     ) {

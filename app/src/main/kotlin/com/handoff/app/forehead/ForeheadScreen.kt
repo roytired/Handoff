@@ -1,5 +1,6 @@
 package com.handoff.app.forehead
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,6 +73,10 @@ fun ForeheadScreen(
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    BackHandler(enabled = uiState.phase != ForeheadPhase.SETUP) {
+        viewModel.abortToPacks()
+    }
 
     // Lock sensor-landscape ONLY during countdown/active play; automatically restores portrait on exit/recap
     LandscapeOrientationEffect(activeLandscape = uiState.isLandscapeGameplay)
@@ -311,6 +317,7 @@ private fun ForeheadCountdownLandscapeView(
             .background(HandoffColors.Background)
             .statusBarsPadding()
             .navigationBarsPadding()
+            .displayCutoutPadding()
             .padding(24.dp),
     ) {
         HandoffIconButton(
@@ -364,7 +371,8 @@ private fun ForeheadActiveLandscapeView(
             .fillMaxSize()
             .background(HandoffColors.Background)
             .statusBarsPadding()
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .displayCutoutPadding(),
     ) {
         // Invisible tap fallback zones: left half = Pass, right half = Got It
         Row(modifier = Modifier.fillMaxSize()) {

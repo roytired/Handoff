@@ -1,5 +1,6 @@
 package com.handoff.app.sayathing
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -51,6 +52,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -88,6 +90,14 @@ fun SayAThingScreen(
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    BackHandler(enabled = uiState.phase != SayAThingPhase.SETUP) {
+        when {
+            uiState.phase == SayAThingPhase.ACTIVE && !uiState.isPaused -> viewModel.pauseDuel()
+            uiState.phase == SayAThingPhase.ACTIVE && uiState.isPaused -> viewModel.resumeDuel()
+            else -> viewModel.returnToSetup()
+        }
+    }
 
     KeepScreenOnEffect(enabled = uiState.phase == SayAThingPhase.ACTIVE && !uiState.isPaused)
 
@@ -611,7 +621,17 @@ private fun SayAThingDuelView(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(HandoffColors.Background.copy(alpha = 0.88f)),
+                    .background(HandoffColors.Background.copy(alpha = 0.88f))
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                event.changes.forEach { change ->
+                                    if (!change.isConsumed) change.consume()
+                                }
+                            }
+                        }
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 HairlineCard(

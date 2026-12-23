@@ -6,10 +6,10 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 
 /**
  * Registers [Sensor.TYPE_GRAVITY] (falling back to low-pass filtered [Sensor.TYPE_ACCELEROMETER])
@@ -20,13 +20,11 @@ fun GravityTiltSensorEffect(
     enabled: Boolean,
     onGravityZSample: (z: Float) -> Unit,
 ) {
+    if (!enabled) return
     val context = LocalContext.current
     val latestCallback by rememberUpdatedState(onGravityZSample)
 
-    DisposableEffect(context, enabled) {
-        if (!enabled) {
-            return@DisposableEffect onDispose { }
-        }
+    LifecycleResumeEffect(context) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         val gravitySensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY)
         val fallbackAccelerometer = if (gravitySensor == null) {
@@ -36,7 +34,7 @@ fun GravityTiltSensorEffect(
         }
         val activeSensor = gravitySensor ?: fallbackAccelerometer
         if (sensorManager == null || activeSensor == null) {
-            return@DisposableEffect onDispose { }
+            return@LifecycleResumeEffect onPauseOrDispose { }
         }
 
         val usingFallback = gravitySensor == null
@@ -64,7 +62,7 @@ fun GravityTiltSensorEffect(
         }
 
         sensorManager.registerListener(listener, activeSensor, SensorManager.SENSOR_DELAY_GAME)
-        onDispose {
+        onPauseOrDispose {
             sensorManager.unregisterListener(listener)
         }
     }

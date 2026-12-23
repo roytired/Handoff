@@ -102,6 +102,7 @@ class ContactViewModel(
     }
 
     fun onContactBlocked() {
+        if (!_uiState.value.isContactCountdownOpen) return
         soundPlayer.play(SoundEffect.THUD, 0.9f)
         hapticPlayer.perform(HapticPattern.THUD)
         _uiState.update { it.copy(isContactCountdownOpen = false) }
@@ -109,6 +110,11 @@ class ContactViewModel(
 
     fun onContactMatched() {
         val state = _uiState.value
+        if (state.phase != ContactPhase.REVEAL || !state.isContactCountdownOpen) return
+        if (state.isWordCompleted) {
+            _uiState.update { it.copy(isContactCountdownOpen = false) }
+            return
+        }
         val nextCount = ContactEngine.revealNextCount(state.secretWord, state.revealedCount)
         soundPlayer.play(SoundEffect.CHIME)
         hapticPlayer.perform(HapticPattern.CHIME)

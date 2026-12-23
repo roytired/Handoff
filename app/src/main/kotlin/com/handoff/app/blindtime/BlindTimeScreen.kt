@@ -1,5 +1,6 @@
 package com.handoff.app.blindtime
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -66,6 +67,15 @@ fun BlindTimeScreen(
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val isInSubPhase = (uiState.mode == BlindTimeMode.BLIND_STOP && uiState.blindStopPhase != BlindStopPhase.SETUP) ||
+        (uiState.mode == BlindTimeMode.BOMB && uiState.bombPhase != BombPhase.SETUP)
+    BackHandler(enabled = isInSubPhase) {
+        when (uiState.mode) {
+            BlindTimeMode.BLIND_STOP -> viewModel.returnToBlindStopSetup()
+            BlindTimeMode.BOMB -> viewModel.returnToBombSetup()
+        }
+    }
 
     KeepScreenOnEffect(enabled = uiState.isActiveGameplay)
 

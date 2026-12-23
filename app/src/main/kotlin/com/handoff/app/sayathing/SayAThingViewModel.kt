@@ -166,6 +166,7 @@ class SayAThingViewModel(
                 isPaused = false,
                 currentCategory = firstCategory,
                 completedPasses = 0,
+                categorySwapPulseToken = 0,
                 winner = null,
             )
         }
@@ -273,13 +274,16 @@ class SayAThingViewModel(
     }
 
     fun pauseDuel() {
-        if (_uiState.value.phase != SayAThingPhase.ACTIVE) return
+        val state = _uiState.value
+        if (state.phase != SayAThingPhase.ACTIVE || state.isPaused) return
         soundPlayer.play(SoundEffect.CLICK, 0.7f)
         hapticPlayer.perform(HapticPattern.TICK)
         _uiState.update { it.copy(isPaused = true) }
     }
 
     fun resumeDuel() {
+        val state = _uiState.value
+        if (state.phase != SayAThingPhase.ACTIVE || !state.isPaused) return
         soundPlayer.play(SoundEffect.CLICK, 0.8f)
         hapticPlayer.perform(HapticPattern.CLICK)
         _uiState.update { it.copy(isPaused = false) }

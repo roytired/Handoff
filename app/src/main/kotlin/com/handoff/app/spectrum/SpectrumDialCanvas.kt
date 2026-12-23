@@ -70,13 +70,12 @@ fun SpectrumDialCanvas(
                     dispatch(down.position)
                     do {
                         val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id }
-                            ?: event.changes.firstOrNull()
-                        if (change != null && change.pressed) {
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (change.pressed) {
                             dispatch(change.position)
                             change.consume()
                         }
-                    } while (event.changes.any { it.pressed })
+                    } while (change.pressed)
                 }
             },
     ) {

@@ -77,14 +77,26 @@ class HandoffPreferencesStore(
 
     override fun setMuted(muted: Boolean) {
         persistenceScope.launch {
-            dataStore.edit { prefs ->
-                prefs[KEY_MUTED] = muted
+            try {
+                dataStore.edit { prefs ->
+                    prefs[KEY_MUTED] = muted
+                }
+            } catch (_: IOException) {
+                // Ignore transient storage write errors without crashing the process
             }
         }
     }
 
     override fun toggleMute() {
-        setMuted(!preferences.value.isMuted)
+        persistenceScope.launch {
+            try {
+                dataStore.edit { prefs ->
+                    prefs[KEY_MUTED] = !(prefs[KEY_MUTED] ?: false)
+                }
+            } catch (_: IOException) {
+                // Ignore transient storage write errors without crashing the process
+            }
+        }
     }
 
     override fun addCustomCategory(rawName: String): Boolean {
@@ -95,13 +107,17 @@ class HandoffPreferencesStore(
         }
         if (alreadyExists) return false
         persistenceScope.launch {
-            dataStore.edit { prefs ->
-                val current = prefs[KEY_CUSTOM_CATEGORIES]?.let { raw ->
-                    runCatching { Json.decodeFromString<List<String>>(raw) }.getOrDefault(emptyList())
-                }.orEmpty()
-                if (current.none { it.equals(cleaned, ignoreCase = true) }) {
-                    prefs[KEY_CUSTOM_CATEGORIES] = Json.encodeToString(current + cleaned)
+            try {
+                dataStore.edit { prefs ->
+                    val current = prefs[KEY_CUSTOM_CATEGORIES]?.let { raw ->
+                        runCatching { Json.decodeFromString<List<String>>(raw) }.getOrDefault(emptyList())
+                    }.orEmpty()
+                    if (current.none { it.equals(cleaned, ignoreCase = true) }) {
+                        prefs[KEY_CUSTOM_CATEGORIES] = Json.encodeToString(current + cleaned)
+                    }
                 }
+            } catch (_: IOException) {
+                // Ignore transient storage write errors without crashing the process
             }
         }
         return true
@@ -109,12 +125,16 @@ class HandoffPreferencesStore(
 
     override fun removeCustomCategory(name: String) {
         persistenceScope.launch {
-            dataStore.edit { prefs ->
-                val current = prefs[KEY_CUSTOM_CATEGORIES]?.let { raw ->
-                    runCatching { Json.decodeFromString<List<String>>(raw) }.getOrDefault(emptyList())
-                }.orEmpty()
-                val updated = current.filterNot { it.equals(name, ignoreCase = true) }
-                prefs[KEY_CUSTOM_CATEGORIES] = Json.encodeToString(updated)
+            try {
+                dataStore.edit { prefs ->
+                    val current = prefs[KEY_CUSTOM_CATEGORIES]?.let { raw ->
+                        runCatching { Json.decodeFromString<List<String>>(raw) }.getOrDefault(emptyList())
+                    }.orEmpty()
+                    val updated = current.filterNot { it.equals(name, ignoreCase = true) }
+                    prefs[KEY_CUSTOM_CATEGORIES] = Json.encodeToString(updated)
+                }
+            } catch (_: IOException) {
+                // Ignore transient storage write errors without crashing the process
             }
         }
     }

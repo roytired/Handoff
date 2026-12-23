@@ -36,6 +36,28 @@ class WordRepositoryTest {
     }
 
     @Test
+    fun customCategoriesDeduplicateLocaleSafelyAndKeepStableIdsOnDeletion() {
+        val deduped = repository.rapidFireCategoriesWithCustom(listOf("ICE CREAM", "ice cream"))
+            .filter { it.tag == ContentTag.CUSTOM }
+        assertEquals(1, deduped.size)
+
+        val punctuationDistinct = repository.rapidFireCategoriesWithCustom(listOf("C++", "C#"))
+            .filter { it.tag == ContentTag.CUSTOM }
+        assertEquals(2, punctuationDistinct.size)
+        assertEquals(2, punctuationDistinct.map { it.id }.distinct().size)
+
+        val beforeDelete = repository.rapidFireCategoriesWithCustom(listOf("Alpha", "Beta", "Gamma"))
+            .filter { it.tag == ContentTag.CUSTOM }
+            .associate { it.title to it.id }
+        val afterDelete = repository.rapidFireCategoriesWithCustom(listOf("Beta", "Gamma"))
+            .filter { it.tag == ContentTag.CUSTOM }
+            .associate { it.title to it.id }
+
+        assertEquals(beforeDelete["Beta"], afterDelete["Beta"])
+        assertEquals(beforeDelete["Gamma"], afterDelete["Gamma"])
+    }
+
+    @Test
     fun impostorPacksMeetCountsAndUniqueness() {
         val packs = repository.impostorPacks
         assertEquals(12, packs.size)

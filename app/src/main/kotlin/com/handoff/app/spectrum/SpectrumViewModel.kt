@@ -116,6 +116,7 @@ class SpectrumViewModel(
     }
 
     fun nextCard() {
+        if (_uiState.value.phase != SpectrumPhase.REVEAL) return
         soundPlayer.play(SoundEffect.CLICK)
         hapticPlayer.perform(HapticPattern.CLICK)
         needleAngleDeg.floatValue = 90f

@@ -10,6 +10,7 @@ import java.util.EnumMap
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 interface SoundPlayer {
     fun play(effect: SoundEffect, volume: Float = 1f)
@@ -43,6 +44,7 @@ class AudioEngine(context: Context) : SoundPlayer {
     private val fallbackExecutor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "handoff-audio-fallback").apply { isDaemon = true }
     }
+    private val fallbackPlaying = AtomicBoolean(false)
 
     init {
         soundPool.setOnLoadCompleteListener { _, sampleId, status ->
@@ -83,34 +85,43 @@ class AudioEngine(context: Context) : SoundPlayer {
     }
 
     private fun playPcmFallback(effect: SoundEffect, volume: Float) {
-        fallbackExecutor.execute {
-            if (muted) return@execute
-            runCatching {
-                val pcm = pcmFallbackCache.computeIfAbsent(effect) { PcmSynthesizer.synthesize(it) }
-                val bufferBytes = pcm.size * 2
-                val track = AudioTrack.Builder()
-                    .setAudioAttributes(attributes)
-                    .setAudioFormat(
-                        AudioFormat.Builder()
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setSampleRate(PcmSynthesizer.SAMPLE_RATE)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                            .build(),
-                    )
-                    .setTransferMode(AudioTrack.MODE_STATIC)
-                    .setBufferSizeInBytes(bufferBytes)
-                    .build()
+        if (fallbackExecutor.isShutdown || !fallbackPlaying.compareAndSet(false, true)) return
+        runCatching {
+            fallbackExecutor.execute {
                 try {
-                    track.setVolume(volume)
-                    track.write(pcm, 0, pcm.size)
-                    track.play()
-                    val durationMs = (pcm.size * 1000L / PcmSynthesizer.SAMPLE_RATE) + 25L
-                    Thread.sleep(durationMs)
+                    if (muted) return@execute
+                    runCatching {
+                        val pcm = pcmFallbackCache.computeIfAbsent(effect) { PcmSynthesizer.synthesize(it) }
+                        val bufferBytes = pcm.size * 2
+                        val track = AudioTrack.Builder()
+                            .setAudioAttributes(attributes)
+                            .setAudioFormat(
+                                AudioFormat.Builder()
+                                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                                    .setSampleRate(PcmSynthesizer.SAMPLE_RATE)
+                                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                                    .build(),
+                            )
+                            .setTransferMode(AudioTrack.MODE_STATIC)
+                            .setBufferSizeInBytes(bufferBytes)
+                            .build()
+                        try {
+                            track.setVolume(volume)
+                            track.write(pcm, 0, pcm.size)
+                            track.play()
+                            val durationMs = (pcm.size * 1000L / PcmSynthesizer.SAMPLE_RATE) + 25L
+                            Thread.sleep(durationMs)
+                        } finally {
+                            runCatching { track.stop() }
+                            track.release()
+                        }
+                    }
                 } finally {
-                    runCatching { track.stop() }
-                    track.release()
+                    fallbackPlaying.set(false)
                 }
             }
+        }.onFailure {
+            fallbackPlaying.set(false)
         }
     }
 

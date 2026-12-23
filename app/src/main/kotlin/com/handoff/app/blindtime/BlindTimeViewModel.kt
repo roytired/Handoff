@@ -48,14 +48,24 @@ class BlindTimeViewModel(
     private var bombRemainingMs: Long = 25_000L
     private var bombSinceLastTickMs: Long = 0L
     private var bombCategoryQueue: CategoryQueue? = null
+    private var bombCategoryPoolKey: List<String> = emptyList()
 
     init {
         preferencesRepository.preferences
             .onEach { prefs ->
                 val updated = wordRepository.rapidFireCategoriesWithCustom(prefs.customCategories)
                 _uiState.update { state ->
+                    val oldCustomIds = state.allCategories
+                        .filter { it.tag == ContentTag.CUSTOM }
+                        .map { it.id }
+                        .toSet()
+                    val newCustomIds = updated
+                        .filter { it.tag == ContentTag.CUSTOM }
+                        .map { it.id }
+                        .toSet()
                     val validIds = updated.map { it.id }.toSet()
-                    val merged = (state.selectedBombCategoryIds intersect validIds)
+                    val addedCustomIds = newCustomIds - oldCustomIds
+                    val merged = ((state.selectedBombCategoryIds intersect validIds) + addedCustomIds)
                         .ifEmpty { validIds }
                     state.copy(
                         allCategories = updated,
@@ -114,7 +124,8 @@ class BlindTimeViewModel(
     }
 
     fun startBlindStopClock() {
-        if (_uiState.value.blindStopPhase != BlindStopPhase.READY) return
+        val state = _uiState.value
+        if (state.mode != BlindTimeMode.BLIND_STOP || state.blindStopPhase != BlindStopPhase.READY) return
         blindStopElapsedMs.longValue = 0L
         blindStopClockAlpha.floatValue = 1f
         soundPlayer.play(SoundEffect.CLICK)
@@ -128,7 +139,8 @@ class BlindTimeViewModel(
         ) {
             return
         }
-        val next = blindStopElapsedMs.longValue + deltaMs
+        val safeDelta = deltaMs.coerceAtLeast(0L)
+        val next = blindStopElapsedMs.longValue + safeDelta
         blindStopElapsedMs.longValue = next
         blindStopClockAlpha.floatValue = BlindTimeEngine.clockOpacity(next)
     }
@@ -161,6 +173,7 @@ class BlindTimeViewModel(
 
     fun nextBlindStopPlayer() {
         val state = _uiState.value
+        if (state.mode != BlindTimeMode.BLIND_STOP || state.blindStopPhase != BlindStopPhase.TURN_RESULT) return
         if (state.isRoundComplete) {
             startBlindStopRound()
             return
@@ -223,15 +236,16 @@ class BlindTimeViewModel(
             .map { it.title }
         if (titles.isEmpty()) return
 
-        val queue = bombCategoryQueue ?: CategoryQueue(titles).also { bombCategoryQueue = it }
-        // Rebuild queue if selection changed or just pull cleanly from selected pool
-        val activeCategory = if (titles.size == 1) {
-            titles.first()
+        val existing = bombCategoryQueue
+        val queue = if (existing != null && bombCategoryPoolKey == titles) {
+            existing
         } else {
-            val freshQueue = CategoryQueue(titles)
-            bombCategoryQueue = freshQueue
-            freshQueue.next()
+            CategoryQueue(titles).also {
+                bombCategoryQueue = it
+                bombCategoryPoolKey = titles
+            }
         }
+        val activeCategory = queue.next()
 
         val duration = BlindTimeEngine.generateBombDurationMs()
         bombTotalDurationMs = duration
@@ -259,7 +273,8 @@ class BlindTimeViewModel(
 
     fun onBombFrameTick(deltaMs: Long) {
         if (_uiState.value.mode != BlindTimeMode.BOMB || _uiState.value.bombPhase != BombPhase.LIVE) return
-        bombRemainingMs = (bombRemainingMs - deltaMs).coerceAtLeast(0L)
+        val safeDelta = deltaMs.coerceAtLeast(0L)
+        bombRemainingMs = (bombRemainingMs - safeDelta).coerceAtLeast(0L)
         if (bombRemainingMs == 0L) {
             soundPlayer.play(SoundEffect.BUZZER)
             hapticPlayer.perform(HapticPattern.BOOM_DOUBLE)
@@ -268,7 +283,7 @@ class BlindTimeViewModel(
         }
 
         val intervalMs = BlindTimeEngine.bombTickIntervalMs(bombRemainingMs, bombTotalDurationMs)
-        bombSinceLastTickMs += deltaMs
+        bombSinceLastTickMs += safeDelta
         if (bombSinceLastTickMs >= intervalMs) {
             bombSinceLastTickMs %= intervalMs
             val urgent = BlindTimeEngine.isBombUrgentTick(bombRemainingMs, bombTotalDurationMs)

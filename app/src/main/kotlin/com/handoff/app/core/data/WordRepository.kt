@@ -4,6 +4,7 @@ import com.handoff.app.core.data.banks.ForeheadBank
 import com.handoff.app.core.data.banks.ImpostorBank
 import com.handoff.app.core.data.banks.RapidFireBank
 import com.handoff.app.core.data.banks.SpectrumBank
+import java.util.Locale
 
 class WordRepository(
     private val preferencesRepository: PreferencesRepository? = null,
@@ -13,14 +14,20 @@ class WordRepository(
     val foreheadPacks: List<WordPack> = ForeheadBank.allPacks
     val spectrumPairs: List<SpectrumPair> = SpectrumBank.allPairs
 
+    private fun normalizeCustomTitle(raw: String): String =
+        raw.trim().replace(Regex("\\s+"), " ")
+
+    private fun canonicalCustomKey(title: String): String =
+        title.lowercase(Locale.ROOT)
+
     fun rapidFireCategoriesWithCustom(customNames: List<String>): List<RapidFireCategory> {
         val customItems = customNames
-            .map { it.trim() }
+            .map(::normalizeCustomTitle)
             .filter { it.isNotEmpty() }
-            .distinctBy { it.lowercase() }
-            .mapIndexed { index, name ->
+            .distinctBy(::canonicalCustomKey)
+            .map { name ->
                 RapidFireCategory(
-                    id = "custom_${index}_${name.lowercase().replace(Regex("[^a-z0-9]+"), "_")}",
+                    id = "custom:${canonicalCustomKey(name)}",
                     title = name,
                     tag = ContentTag.CUSTOM,
                 )
