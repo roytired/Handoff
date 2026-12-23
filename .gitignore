@@ -1,0 +1,30 @@
+# Gradle & Kotlin build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Local configuration & signing secrets
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
+# IDE clutter
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini

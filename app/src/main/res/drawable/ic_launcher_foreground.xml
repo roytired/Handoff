@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimalist hardware H monogram with accent indicator dot -->
+    <path
+        android:fillColor="#F4F3EE"
+        android:pathData="M34,32h9v18h22v-18h9v44h-9v-18h-22v18h-9z" />
+    <path
+        android:fillColor="#FF5C3A"
+        android:pathData="M74,30m-4.5,0a4.5,4.5 0,1 1,9 0a4.5,4.5 0,1 1,-9 0" />
+</vector>
