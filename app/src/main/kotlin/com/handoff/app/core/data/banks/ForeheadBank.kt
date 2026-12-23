@@ -174,7 +174,7 @@ object ForeheadBank {
                 "Hiding Snacks From Roommates", "Skipping the Workout",
                 "Reading Old Messages", "Pacing While on the Phone",
                 "Dramatically Lip-Syncing", "Peeling Dried Glue Off Fingers",
-                "Testing If a Automatic Door Sees You", "Judging Someone's Cart",
+                "Testing If an Automatic Door Sees You", "Judging Someone's Cart",
                 "Pretending the Floor Is Lava", "Eating Cold Leftovers Standing Up",
                 "Opening the Fridge Just to Stare", "Practicing Acceptance Speeches",
                 "Closing the Microwave at One Second", "Re-reading Your Own Funny Text",

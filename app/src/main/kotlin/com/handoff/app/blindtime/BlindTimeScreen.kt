@@ -58,6 +58,7 @@ import com.handoff.app.core.ui.HandoffTopBar
 import com.handoff.app.core.ui.KeepScreenOnEffect
 import com.handoff.app.core.ui.SectionLabel
 import com.handoff.app.core.ui.onPointerDown
+import java.util.Locale
 
 @Composable
 fun BlindTimeScreen(
@@ -578,25 +579,33 @@ private fun BlindStopResultView(
                             text = "#${index + 1}",
                             style = HandoffMonoStyles.Badge,
                             color = if (index == 0) accent else HandoffColors.TextMuted,
+                            maxLines = 1,
                             modifier = Modifier.padding(end = 12.dp),
                         )
                         Text(
                             text = "Player ${entry.playerNumber}",
                             style = MaterialTheme.typography.titleMedium,
                             color = HandoffColors.TextPrimary,
-                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 10.dp),
                         )
-                        Text(
-                            text = BlindTimeEngine.formatSecondsHundredths(entry.stoppedMs),
-                            style = HandoffMonoStyles.Badge,
-                            color = HandoffColors.TextMuted,
-                            modifier = Modifier.padding(end = 10.dp),
-                        )
-                        Text(
-                            text = BlindTimeEngine.formatSignedDelta(entry.signedDeltaMs),
-                            style = HandoffMonoStyles.Badge,
-                            color = if (index == 0) accent else HandoffColors.TextPrimary,
-                        )
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = BlindTimeEngine.formatSignedDelta(entry.signedDeltaMs),
+                                style = HandoffMonoStyles.Badge,
+                                color = if (index == 0) accent else HandoffColors.TextPrimary,
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = BlindTimeEngine.formatSecondsHundredths(entry.stoppedMs),
+                                style = HandoffMonoStyles.Badge,
+                                color = HandoffColors.TextMuted,
+                                maxLines = 1,
+                            )
+                        }
                     }
                     if (index < ranked.lastIndex) {
                         Box(
@@ -880,7 +889,7 @@ private fun BombBoomView(
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = category.uppercase(),
+            text = category.uppercase(Locale.ROOT),
             style = HandoffMonoStyles.Badge,
             color = HandoffColors.OnAccent.copy(alpha = 0.8f),
             textAlign = TextAlign.Center,

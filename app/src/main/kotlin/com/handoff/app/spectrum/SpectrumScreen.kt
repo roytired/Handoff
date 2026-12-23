@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -110,11 +112,15 @@ fun SpectrumContent(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = HandoffShapes.ScreenPadding, vertical = 6.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             // Top corners: compact two-team score pills + optional All/Classic/Unique filter
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.padding(bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -163,7 +169,9 @@ fun SpectrumContent(
 
             // Center Dial + Opposing Prompt Labels + Phase Status
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
@@ -238,30 +246,35 @@ fun SpectrumContent(
                 }
             }
 
-            // Bottom Phase Primary Button
-            Box(modifier = Modifier.padding(bottom = 10.dp)) {
-                when (uiState.phase) {
-                    SpectrumPhase.CLUE_PEEK -> HandoffAccentButton(
-                        text = "HIDE & PASS",
-                        accent = accent,
-                        onClick = onHideAndPass,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+        }
 
-                    SpectrumPhase.GROUP_GUESS -> HandoffAccentButton(
-                        text = "REVEAL",
-                        accent = accent,
-                        onClick = onRevealTarget,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+        // Bottom Phase Primary Button (pinned below scrollable content)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = HandoffShapes.ScreenPadding, vertical = 14.dp),
+        ) {
+            when (uiState.phase) {
+                SpectrumPhase.CLUE_PEEK -> HandoffAccentButton(
+                    text = "HIDE & PASS",
+                    accent = accent,
+                    onClick = onHideAndPass,
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
-                    SpectrumPhase.REVEAL -> HandoffAccentButton(
-                        text = "NEXT CARD",
-                        accent = accent,
-                        onClick = onNextCard,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                SpectrumPhase.GROUP_GUESS -> HandoffAccentButton(
+                    text = "REVEAL",
+                    accent = accent,
+                    onClick = onRevealTarget,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                SpectrumPhase.REVEAL -> HandoffAccentButton(
+                    text = "NEXT CARD",
+                    accent = accent,
+                    onClick = onNextCard,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

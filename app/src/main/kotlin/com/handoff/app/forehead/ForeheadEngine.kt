@@ -33,11 +33,11 @@ class TiltDetector(
     private val neutralThreshold: Float = 3.2f,
     private val cooldownMs: Long = 450L,
 ) {
-    private var armed: Boolean = true
+    private var armed: Boolean = false
     private var lastTriggerMs: Long = Long.MIN_VALUE
 
     fun reset() {
-        armed = true
+        armed = false
         lastTriggerMs = Long.MIN_VALUE
     }
 

@@ -64,6 +64,7 @@ import com.handoff.app.core.ui.HandoffTopBar
 import com.handoff.app.core.ui.KeepScreenOnEffect
 import com.handoff.app.core.ui.LandscapeOrientationEffect
 import com.handoff.app.core.ui.SectionLabel
+import java.util.Locale
 
 @Composable
 fun ForeheadScreen(
@@ -242,7 +243,7 @@ private fun ForeheadSetupView(
                 .padding(horizontal = HandoffShapes.ScreenPadding, vertical = 14.dp),
         ) {
             HandoffAccentButton(
-                text = uiState.selectedPack?.let { "PLAY · ${it.title.uppercase()}" } ?: "SELECT PACK",
+                text = uiState.selectedPack?.let { "PLAY · ${it.title.uppercase(Locale.ROOT)}" } ?: "SELECT PACK",
                 accent = accent,
                 enabled = uiState.selectedPack != null,
                 onClick = onStartRound,
@@ -332,7 +333,7 @@ private fun ForeheadCountdownLandscapeView(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "PLACE ON FOREHEAD · ${packTitle.uppercase()}",
+                text = "PLACE ON FOREHEAD · ${packTitle.uppercase(Locale.ROOT)}",
                 style = HandoffMonoStyles.Badge,
                 color = HandoffColors.TextMuted,
                 textAlign = TextAlign.Center,
@@ -546,7 +547,7 @@ private fun ForeheadRecapView(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = uiState.selectedPack?.title?.uppercase().orEmpty(),
+                    text = uiState.selectedPack?.title?.uppercase(Locale.ROOT).orEmpty(),
                     style = HandoffMonoStyles.Badge,
                     color = HandoffColors.TextMuted,
                     modifier = Modifier.fillMaxWidth(),

@@ -36,6 +36,7 @@ class ForeheadViewModel(
     private var countdownRemainingMs: Long = ForeheadEngine.COUNTDOWN_MS
     private var flashRemainingMs: Long = 0L
     private var deck: ForeheadDeck? = null
+    private var deckPackId: String? = null
     private val tiltDetector = TiltDetector()
 
     fun selectPack(packId: String) {
@@ -53,7 +54,10 @@ class ForeheadViewModel(
     fun startRound() {
         val state = _uiState.value
         val pack = state.selectedPack ?: return
-        deck = ForeheadDeck(pack.items)
+        if (deck == null || deckPackId != pack.id) {
+            deck = ForeheadDeck(pack.items)
+            deckPackId = pack.id
+        }
         tiltDetector.reset()
         countdownRemainingMs = ForeheadEngine.COUNTDOWN_MS
         flashRemainingMs = 0L

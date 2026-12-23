@@ -5,6 +5,7 @@ import com.handoff.app.core.audio.HapticPattern
 import com.handoff.app.core.audio.HapticPlayer
 import com.handoff.app.core.audio.SoundEffect
 import com.handoff.app.core.audio.SoundPlayer
+import com.handoff.app.core.data.ContentFilter
 import com.handoff.app.core.data.ContentTag
 import com.handoff.app.core.data.WordRepository
 import kotlinx.coroutines.Dispatchers
@@ -25,8 +26,10 @@ class SayAThingViewModelTest {
 
     private class CountingSoundPlayer : SoundPlayer {
         var playCount = 0
+        val playedEffects = mutableListOf<SoundEffect>()
         override fun play(effect: SoundEffect, volume: Float) {
             playCount++
+            playedEffects.add(effect)
         }
         override fun setMuted(muted: Boolean) = Unit
     }
@@ -134,5 +137,83 @@ class SayAThingViewModelTest {
         vm.resumeDuel()
         assertEquals(playsAfterResume, sound.playCount)
         assertEquals(hapticsAfterResume, haptic.performCount)
+    }
+
+    @Test
+    fun quickFiltersPreserveCustomCategorySelections() {
+        val prefs = FakePreferencesRepository()
+        val vm = SayAThingViewModel(
+            wordRepository = WordRepository(prefs),
+            preferencesRepository = prefs,
+            soundPlayer = CountingSoundPlayer(),
+            hapticPlayer = CountingHapticPlayer(),
+        )
+
+        vm.addCustomCategory("Custom Alpha")
+        vm.addCustomCategory("Custom Beta")
+        val customs = vm.uiState.value.allCategories.filter { it.tag == ContentTag.CUSTOM }
+        val alphaId = customs.first { it.title == "Custom Alpha" }.id
+        val betaId = customs.first { it.title == "Custom Beta" }.id
+        vm.toggleCategory(betaId) // leave Alpha selected, Beta unselected
+
+        val classicIds = vm.uiState.value.allCategories
+            .filter { it.tag == ContentTag.CLASSIC }
+            .map { it.id }
+        val uniqueIds = vm.uiState.value.allCategories
+            .filter { it.tag == ContentTag.UNIQUE }
+            .map { it.id }
+
+        vm.applyQuickFilter(ContentFilter.CLASSIC)
+        assertTrue(classicIds.all { it in vm.uiState.value.selectedCategoryIds })
+        assertTrue(uniqueIds.none { it in vm.uiState.value.selectedCategoryIds })
+        assertTrue(alphaId in vm.uiState.value.selectedCategoryIds)
+        assertFalse(betaId in vm.uiState.value.selectedCategoryIds)
+
+        vm.applyQuickFilter(ContentFilter.UNIQUE)
+        assertTrue(uniqueIds.all { it in vm.uiState.value.selectedCategoryIds })
+        assertTrue(classicIds.none { it in vm.uiState.value.selectedCategoryIds })
+        assertTrue(alphaId in vm.uiState.value.selectedCategoryIds)
+        assertFalse(betaId in vm.uiState.value.selectedCategoryIds)
+
+        vm.applyQuickFilter(ContentFilter.ALL)
+        assertEquals(vm.uiState.value.allCategories.size, vm.uiState.value.selectedCategoryIds.size)
+    }
+
+    @Test
+    fun switchModeSuppressesSwapPulseWhenOnlyOneCategorySelected() {
+        val prefs = FakePreferencesRepository()
+        val sound = CountingSoundPlayer()
+        val vm = SayAThingViewModel(
+            wordRepository = WordRepository(prefs),
+            preferencesRepository = prefs,
+            soundPlayer = sound,
+            hapticPlayer = CountingHapticPlayer(),
+        )
+
+        val singleId = vm.uiState.value.allCategories.first().id
+        vm.uiState.value.allCategories.forEach { cat ->
+            if (cat.id != singleId) vm.toggleCategory(cat.id)
+        }
+        assertEquals(setOf(singleId), vm.uiState.value.selectedCategoryIds)
+
+        // TURN mode with 1 category must not emit swap pulse or chime
+        vm.selectSwitchMode(CategorySwitchMode.TURN)
+        vm.startDuel()
+        sound.playedEffects.clear()
+        vm.onHalfPointerDown(DuelPlayer.PLAYER_1) // starts P2
+        vm.onHalfPointerDown(DuelPlayer.PLAYER_2) // pass turn
+        assertEquals(0, vm.uiState.value.categorySwapPulseToken)
+        assertFalse(SoundEffect.CHIME in sound.playedEffects)
+
+        // TIMED mode with 1 category must not emit swap pulse, chime, or progress
+        vm.returnToSetup()
+        vm.selectSwitchMode(CategorySwitchMode.TIMED)
+        vm.startDuel()
+        sound.playedEffects.clear()
+        vm.onHalfPointerDown(DuelPlayer.PLAYER_1) // starts P2
+        vm.onFrameTick(12_500L)
+        assertEquals(0, vm.uiState.value.categorySwapPulseToken)
+        assertEquals(0f, vm.timedSwitchProgress.floatValue, 0.0001f)
+        assertFalse(SoundEffect.CHIME in sound.playedEffects)
     }
 }

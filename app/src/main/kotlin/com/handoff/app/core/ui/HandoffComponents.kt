@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.handoff.app.core.theme.HandoffColors
+import java.util.Locale
 import com.handoff.app.core.theme.HandoffMonoStyles
 import com.handoff.app.core.theme.HandoffShapes
 
@@ -310,7 +311,7 @@ fun SectionLabel(
     modifier: Modifier = Modifier,
 ) {
     Text(
-        text = text.uppercase(),
+        text = text.uppercase(Locale.ROOT),
         style = MaterialTheme.typography.labelMedium,
         color = HandoffColors.TextMuted,
         modifier = modifier,

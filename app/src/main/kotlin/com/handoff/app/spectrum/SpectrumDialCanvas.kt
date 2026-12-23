@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -50,12 +51,14 @@ fun SpectrumDialCanvas(
 
     Canvas(
         modifier = modifier
+            .widthIn(max = 440.dp)
             .fillMaxWidth()
             .aspectRatio(1.78f)
             .pointerInput(isDraggable) {
                 if (!isDraggable) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
                     val pivotX = size.width / 2f
                     val pivotY = size.height - 20.dp.toPx()
 

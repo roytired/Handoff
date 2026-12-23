@@ -81,14 +81,30 @@ class SayAThingViewModel(
         soundPlayer.play(SoundEffect.CLICK, 0.7f)
         hapticPlayer.perform(HapticPattern.TICK)
         _uiState.update { state ->
-            val matching = when (filter) {
-                ContentFilter.ALL -> state.allCategories
-                ContentFilter.CLASSIC -> state.allCategories.filter { it.tag == ContentTag.CLASSIC }
-                ContentFilter.UNIQUE -> state.allCategories.filter { it.tag == ContentTag.UNIQUE }
+            val selectedIds = when (filter) {
+                ContentFilter.ALL -> state.allCategories.map { it.id }.toSet()
+                ContentFilter.CLASSIC -> {
+                    val classicIds = state.allCategories
+                        .filter { it.tag == ContentTag.CLASSIC }
+                        .map { it.id }
+                    val preservedCustomIds = state.allCategories
+                        .filter { it.tag == ContentTag.CUSTOM && it.id in state.selectedCategoryIds }
+                        .map { it.id }
+                    (classicIds + preservedCustomIds).toSet()
+                }
+                ContentFilter.UNIQUE -> {
+                    val uniqueIds = state.allCategories
+                        .filter { it.tag == ContentTag.UNIQUE }
+                        .map { it.id }
+                    val preservedCustomIds = state.allCategories
+                        .filter { it.tag == ContentTag.CUSTOM && it.id in state.selectedCategoryIds }
+                        .map { it.id }
+                    (uniqueIds + preservedCustomIds).toSet()
+                }
             }
             state.copy(
                 filter = filter,
-                selectedCategoryIds = matching.map { it.id }.toSet(),
+                selectedCategoryIds = selectedIds,
             )
         }
     }
@@ -195,11 +211,12 @@ class SayAThingViewModel(
         if (currentActive != tappedPlayer) return
 
         val nextPasses = state.completedPasses + 1
-        val shouldSwap = SayAThingEngine.shouldSwapOnPass(
-            switchEnabled = state.switchModeEnabled,
-            switchMode = state.switchMode,
-            completedPassesAfterTap = nextPasses,
-        )
+        val shouldSwap = categoryQueue?.canSwitch == true &&
+            SayAThingEngine.shouldSwapOnPass(
+                switchEnabled = state.switchModeEnabled,
+                switchMode = state.switchMode,
+                completedPassesAfterTap = nextPasses,
+            )
 
         if (shouldSwap) {
             val nextCategory = categoryQueue?.next() ?: state.currentCategory
@@ -255,7 +272,10 @@ class SayAThingViewModel(
             hapticPlayer.perform(HapticPattern.TICK)
         }
 
-        if (state.switchModeEnabled && state.switchMode == CategorySwitchMode.TIMED) {
+        if (state.switchModeEnabled &&
+            state.switchMode == CategorySwitchMode.TIMED &&
+            categoryQueue?.canSwitch == true
+        ) {
             val timedResult = SayAThingEngine.advanceTimedSwitch(timedSwitchElapsedMs, deltaMs)
             timedSwitchElapsedMs = timedResult.elapsedInCycleMs
             timedSwitchProgress.floatValue = timedResult.progress

@@ -61,6 +61,7 @@ import com.handoff.app.core.ui.HandoffTopBar
 import com.handoff.app.core.ui.KeepScreenOnEffect
 import com.handoff.app.core.ui.SectionLabel
 import com.handoff.app.core.ui.onHoldGesture
+import java.util.Locale
 
 @Composable
 fun ImpostorScreen(
@@ -282,7 +283,7 @@ private fun ImpostorSetupView(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionLabel("Word Packs")
                 HandoffChip(
-                    label = "All Random (12 Packs)",
+                    label = "All Random (${uiState.allPacks.size} Packs)",
                     selected = uiState.useAllRandomPacks,
                     accent = accent,
                     onClick = onSelectAllRandom,
@@ -462,7 +463,7 @@ private fun ImpostorPassAndPeekView(
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                         ) {
                             Text(
-                                text = "HINT · ${round.packTitle.uppercase()}",
+                                text = "HINT · ${round.packTitle.uppercase(Locale.ROOT)}",
                                 style = HandoffMonoStyles.Badge,
                                 color = HandoffColors.OnAccent,
                                 textAlign = TextAlign.Center,
@@ -473,7 +474,7 @@ private fun ImpostorPassAndPeekView(
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = round.packTitle.uppercase(),
+                        text = round.packTitle.uppercase(Locale.ROOT),
                         style = HandoffMonoStyles.Badge,
                         color = accent,
                         textAlign = TextAlign.Center,
@@ -548,6 +549,9 @@ private fun ImpostorDiscussView(
     val isLowTime by remember(remainingMsProvider) {
         computedStateOf { remainingMsProvider() < 10_000L }
     }
+    val isExpired by remember(remainingMsProvider) {
+        computedStateOf { remainingMsProvider() <= 0L }
+    }
 
     Column(
         modifier = modifier
@@ -615,9 +619,13 @@ private fun ImpostorDiscussView(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = if (uiState.isDiscussionRunning) "DISCUSS" else "PAUSED",
+                    text = when {
+                        isExpired -> "TIME'S UP"
+                        uiState.isDiscussionRunning -> "DISCUSS"
+                        else -> "PAUSED"
+                    },
                     style = HandoffMonoStyles.Badge,
-                    color = HandoffColors.TextMuted,
+                    color = if (isExpired) HandoffColors.Alert else HandoffColors.TextMuted,
                 )
             }
         }
@@ -714,7 +722,7 @@ private fun ImpostorRevealView(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "SECRET WORD · ${round.packTitle.uppercase()}",
+                    text = "SECRET WORD · ${round.packTitle.uppercase(Locale.ROOT)}",
                     style = HandoffMonoStyles.Badge,
                     color = accent,
                     modifier = Modifier.fillMaxWidth(),

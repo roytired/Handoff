@@ -37,6 +37,9 @@ class CategoryQueue(
         refill()
     }
 
+    val canSwitch: Boolean
+        get() = source.size > 1
+
     fun next(): String {
         if (queue.isEmpty()) {
             refill()

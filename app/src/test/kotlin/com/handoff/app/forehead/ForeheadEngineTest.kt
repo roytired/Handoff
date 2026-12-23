@@ -9,10 +9,31 @@ import kotlin.random.Random
 class ForeheadEngineTest {
 
     @Test
+    fun tiltDetectorRequiresNeutralBeforeFirstTriggerAndAfterReset() {
+        val detector = TiltDetector(triggerThreshold = 6.8f, neutralThreshold = 3.2f, cooldownMs = 400L)
+
+        // Fresh detector ignores tilted samples until neutral is observed
+        assertNull(detector.onGravityZ(-8.0f, 1_000L))
+        assertNull(detector.onGravityZ(8.0f, 1_200L))
+
+        // Neutral arms detector without firing
+        assertNull(detector.onGravityZ(0.5f, 1_300L))
+
+        // Tilt down now fires GOT_IT
+        assertEquals(TiltAction.GOT_IT, detector.onGravityZ(-7.5f, 1_500L))
+
+        // Reset requires returning to neutral again before triggering
+        detector.reset()
+        assertNull(detector.onGravityZ(7.8f, 2_500L))
+        assertNull(detector.onGravityZ(0.0f, 2_600L))
+        assertEquals(TiltAction.PASS, detector.onGravityZ(7.8f, 2_700L))
+    }
+
+    @Test
     fun tiltDetectorRequiresReturnToNeutralBeforeRearming() {
         val detector = TiltDetector(triggerThreshold = 6.8f, neutralThreshold = 3.2f, cooldownMs = 400L)
 
-        // Upright neutral -> nothing
+        // Upright neutral -> nothing (arms detector)
         assertNull(detector.onGravityZ(0.4f, 1_000L))
 
         // Tilt down -> GOT_IT
@@ -34,6 +55,7 @@ class ForeheadEngineTest {
     @Test
     fun tiltDetectorEnforcesCooldownAfterRapidNeutralBounce() {
         val detector = TiltDetector(triggerThreshold = 6.8f, neutralThreshold = 3.2f, cooldownMs = 450L)
+        assertNull(detector.onGravityZ(0.0f, 900L)) // Initial neutral arm
         assertEquals(TiltAction.GOT_IT, detector.onGravityZ(-7.5f, 1_000L))
         assertNull(detector.onGravityZ(0.0f, 1_100L)) // Re-arms
         // Immediate overshoot to +7.5 within 450ms cooldown must be ignored
