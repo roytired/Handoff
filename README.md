@@ -1,46 +1,53 @@
 # Handoff
 
 [![CI](https://github.com/roytired/Handoff/actions/workflows/ci.yml/badge.svg)](https://github.com/roytired/Handoff/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/roytired/Handoff?color=FF5C3A)](https://github.com/roytired/Handoff/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-9A9A9F)](LICENSE)
 
-**Handoff** is an offline-first Android pass-and-play party game suite built around a minimalist dark hardware aesthetic. Zero accounts, zero backend, zero internet permissions — just pick a game, tap, and pass the phone.
+Offline-first Android pass-and-play party game suite. Zero accounts, zero backend, zero internet permissions — pick a game, tap, and pass the phone.
+
+**[Download Latest APK](https://github.com/roytired/Handoff/releases/latest)** *(Android 8.0+ / API 26)*
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/hub.png" width="210" alt="Home Hub" /><br /><sub><b>Home Hub</b></sub></td>
+    <td align="center"><img src="docs/screenshots/say_a_thing.png" width="210" alt="Say a Thing" /><br /><sub><b>Say a Thing</b></sub></td>
+    <td align="center"><img src="docs/screenshots/contact.png" width="210" alt="Contact" /><br /><sub><b>Contact</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/impostor.png" width="210" alt="Impostor" /><br /><sub><b>Impostor</b></sub></td>
+    <td align="center"><img src="docs/screenshots/blind_time.png" width="210" alt="Blind Time" /><br /><sub><b>Blind Time</b></sub></td>
+    <td align="center"><img src="docs/screenshots/spectrum.png" width="210" alt="Spectrum" /><br /><sub><b>Spectrum</b></sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/forehead.png" width="520" alt="Forehead (Landscape)" /><br />
+  <sub><b>Forehead</b> (auto sensor-landscape tilt charades)</sub>
+</p>
 
 ## Games
 
-| Game | Accent | Format | How It Plays |
-|---|---|---|---|
-| **Say a Thing** | `#FF5C3A` | 1v1 Split-Screen | Chess-clock duel with 180°-rotated P2 half, pointer-down switching, `<10s` urgency tenths, Turn / 3-Turns / 12s Timed category swaps, and persisted `+ Custom` categories. |
-| **Contact** | `#C6F135` | Group + Defender | Masked secret word host revealing only the active prefix (never leaking word length), hold-to-peek full word, and a built-in 5-second Contact countdown (`Blocked` / `Matched`). |
-| **Impostor** | `#9D7BFF` | 3–12 Players | Pass-and-peek bluffing across 12 curated packs (336 words), dashed hold-to-peek role card, optional category hint, random starting speaker, and 3-minute discussion dial. |
-| **Blind Time** | `#FF55A5` | 1–8 / Group | Dual-mode reflex game: **Blind Stop** fades the clock to `--.--` at 2.0s with pointer-down `STOP` & delta leaderboard; **Bomb** runs a hidden 15–45s escalating radar fuse. |
-| **Forehead** | `#E2E8F0` | 2+ Players | Auto-switches to sensor-landscape charades across 12 packs (384 prompts) with gravity/accelerometer tilt hysteresis (`Got It` / `Pass`), invisible tap fallback zones, and round recap. |
-| **Spectrum** | `#22D3EE` | 2 Teams / Group | Custom `Canvas` semicircular intuition dial across 88 opposing pairs with `atan2` drag, 5° haptic detents, concentric `4 / 3 / 2` point target bands, and animated shutter reveal. |
+- **Say a Thing** — 1v1 split-screen chess-clock duel with 180° P2 half, category switch modes, and custom categories.
+- **Contact** — Secret-word host with prefix-only reveals, hold-to-peek full word, and a 5s Contact countdown.
+- **Impostor** — 3–12 player hold-to-peek bluffing across 12 packs (336 words) with a 3-minute discussion dial.
+- **Blind Time** — **Blind Stop** (clock fades to `--.--` at 2s) and **Bomb** (hidden 15–45s escalating radar fuse).
+- **Forehead** — Landscape tilt charades across 12 packs (384 prompts) with gravity hysteresis and tap fallback zones.
+- **Spectrum** — Semicircular intuition dial across 88 opposing pairs with 5° haptic detents and shutter reveal.
 
-## Tech Stack
+## Build
 
-- **Language & Build:** Kotlin `2.3.20`, AGP `9.5.3`, Gradle `9.9.4`, `compileSdk 37.1`, `minSdk 26`, R8 full-mode minification & resource shrinking
-- **UI & Navigation:** Jetpack Compose BOM `2026.11.01` (Compose `1.13`, Material 3 `1.5.0`), Navigation 3 (`1.2.2`, typed `@Serializable NavKey` + `NavDisplay`)
-- **Architecture:** Zero-DI manual `AppContainer`, 60–120fps split-state (`StateFlow` + `MutableLongState`/`MutableFloatState` + `computedStateOf`), `withFrameNanos` anchored to `SystemClock.elapsedRealtime()`, pure-Kotlin rules engines
-- **Persistence & Feedback:** Preferences DataStore (`1.3.0`), preloaded `SoundPool` WAV clips + PCM `AudioTrack` fallback, `VibrationEffect` haptics, bundled Space Grotesk & JetBrains Mono fonts
+Built with Kotlin 2.3, Jetpack Compose (BOM `2026.11.01`, Material 3 `1.5.0`), Navigation 3, Preferences DataStore, AGP `9.5.3`, and Gradle `9.9.4`.
 
-## Build & Test Commands
-
-```powershell
-# Run JVM unit tests across all pure rules engines, contrast, and content banks
-.\gradlew.bat testDebugUnitTest
-
-# Run Android Lint
-.\gradlew.bat lint
-
-# Build debug APK
-.\gradlew.bat assembleDebug
-
-# Build R8-minified release APK (signs automatically if keystore.properties or env vars are set)
-.\gradlew.bat assembleRelease
+```bash
+./gradlew testDebugUnitTest   # Pure JVM rules-engine & contrast tests
+./gradlew lint                # Android Lint
+./gradlew assembleDebug       # Debug APK
+./gradlew assembleRelease     # R8-minified APK (signed if keystore.properties or CI env vars are set)
 ```
 
-## CI/CD & Automated Releases
+## License
 
-- **CI (`.github/workflows/ci.yml`):** Runs Android Lint, JVM unit tests (default + `tr_TR` locale), and debug APK assembly on pushes/PRs to `main`, uploading the debug APK and reports as artifacts.
-- **Releases (`.github/workflows/release.yml`):** Pushing a tag matching `v*` (e.g., `git tag v1.0.1 && git push origin v1.0.1`) runs lint + tests, decodes the release keystore into `$RUNNER_TEMP`, builds and verifies the signed R8 APK, and publishes `Handoff-<tag>.apk` as a GitHub Release.
-  - Configure repository secrets: `ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-  - For local signed builds, place an untracked `keystore.properties` file (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) at the project root. Forks without signing credentials still build cleanly with `signingConfig = null`.
+[MIT](LICENSE)

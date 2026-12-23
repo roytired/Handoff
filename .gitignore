@@ -4,12 +4,17 @@
 build/
 app/build/
 captures/
+proguard/
 .externalNativeBuild/
 .cxx/
 *.apk
 *.aab
 *.ap_
 *.dex
+*.class
+*.log
+*.hprof
+output-metadata.json
 
 # Local configuration & signing secrets
 local.properties
@@ -17,12 +22,20 @@ keystore.properties
 *.jks
 *.keystore
 *.p12
+*.pem
+*.bks
+.env
+.env.*
+google-services.json
 
-# IDE clutter
+# IDE & editor clutter
 .idea/
+.vscode/
 *.iml
 *.ipr
 *.iws
+*.swp
+*~
 
 # OS files
 .DS_Store
