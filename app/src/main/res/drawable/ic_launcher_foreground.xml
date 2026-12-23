@@ -4,11 +4,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Minimalist hardware H monogram with accent indicator dot -->
+    <!-- Split-Relay "H" monogram: left vertical pill shifted slightly up -->
     <path
         android:fillColor="#F4F3EE"
-        android:pathData="M34,32h9v18h22v-18h9v44h-9v-18h-22v18h-9z" />
+        android:pathData="M42,32 A6,6 0,0 1,48 38 L48,66 A6,6 0,0 1,36 66 L36,38 A6,6 0,0 1,42 32 Z" />
+    <!-- Right vertical pill shifted slightly down -->
+    <path
+        android:fillColor="#F4F3EE"
+        android:pathData="M66,36 A6,6 0,0 1,72 42 L72,70 A6,6 0,0 1,60 70 L60,42 A6,6 0,0 1,66 36 Z" />
+    <!-- Center electric coral relay capsule bridging both halves -->
     <path
         android:fillColor="#FF5C3A"
-        android:pathData="M74,30m-4.5,0a4.5,4.5 0,1 1,9 0a4.5,4.5 0,1 1,-9 0" />
+        android:pathData="M47,48 L61,48 A6,6 0,0 1,61 60 L47,60 A6,6 0,0 1,47 48 Z" />
 </vector>
