@@ -17,7 +17,7 @@
 
 ## Tech Stack
 
-- **Language & Build:** Kotlin `2.3.20`, AGP `9.5.3`, Gradle `9.6.0`, `compileSdk 37.1`, `minSdk 26`, R8 full-mode minification & resource shrinking
+- **Language & Build:** Kotlin `2.3.20`, AGP `9.5.3`, Gradle `9.9.4`, `compileSdk 37.1`, `minSdk 26`, R8 full-mode minification & resource shrinking
 - **UI & Navigation:** Jetpack Compose BOM `2026.11.01` (Compose `1.13`, Material 3 `1.5.0`), Navigation 3 (`1.2.2`, typed `@Serializable NavKey` + `NavDisplay`)
 - **Architecture:** Zero-DI manual `AppContainer`, 60–120fps split-state (`StateFlow` + `MutableLongState`/`MutableFloatState` + `computedStateOf`), `withFrameNanos` anchored to `SystemClock.elapsedRealtime()`, pure-Kotlin rules engines
 - **Persistence & Feedback:** Preferences DataStore (`1.3.0`), preloaded `SoundPool` WAV clips + PCM `AudioTrack` fallback, `VibrationEffect` haptics, bundled Space Grotesk & JetBrains Mono fonts
