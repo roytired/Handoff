@@ -1,12 +1,22 @@
-# Handoff
+<p align="center">
+  <img src="docs/logo.svg" width="92" height="92" alt="Handoff logo" />
+</p>
 
-[![CI](https://github.com/roytired/Handoff/actions/workflows/ci.yml/badge.svg)](https://github.com/roytired/Handoff/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/roytired/Handoff?color=FF5C3A)](https://github.com/roytired/Handoff/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-9A9A9F)](LICENSE)
+<h1 align="center">Handoff</h1>
 
-Offline-first Android pass-and-play party game suite. Zero accounts, zero backend, zero internet permissions — pick a game, tap, and pass the phone.
+<p align="center">
+  <a href="https://github.com/roytired/Handoff/actions/workflows/ci.yml"><img src="https://github.com/roytired/Handoff/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/roytired/Handoff/releases/latest"><img src="https://img.shields.io/github/v/release/roytired/Handoff?color=FF5C3A" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9A9A9F" alt="License: MIT" /></a>
+</p>
 
-**[Download Latest APK](https://github.com/roytired/Handoff/releases/latest)** *(Android 8.0+ / API 26)*
+<p align="center">
+  Offline-first Android pass-and-play party game suite. Zero accounts, zero backend, zero internet permissions — pick a game, tap, and pass the phone.
+</p>
+
+<p align="center">
+  <a href="https://github.com/roytired/Handoff/releases/latest"><strong>Download Latest APK</strong></a> <em>(Android 8.0+ / API 26)</em>
+</p>
 
 ## Screenshots
 

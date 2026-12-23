@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 14 80 80" width="108" height="108" role="img" aria-label="Handoff logo">
+  <rect x="15" y="15" width="78" height="78" rx="18" fill="#111113" stroke="#2C2C32" stroke-width="2" />
+  <path fill="#F4F3EE" d="M42,32 A6,6 0 0 1 48,38 L48,66 A6,6 0 0 1 36,66 L36,38 A6,6 0 0 1 42,32 Z" />
+  <path fill="#F4F3EE" d="M66,36 A6,6 0 0 1 72,42 L72,70 A6,6 0 0 1 60,70 L60,42 A6,6 0 0 1 66,36 Z" />
+  <path fill="#FF5C3A" d="M47,48 L61,48 A6,6 0 0 1 61,60 L47,60 A6,6 0 0 1 47,48 Z" />
+</svg>
