@@ -14,10 +14,20 @@ val keystoreProps = Properties().apply {
         keystorePropsFile.inputStream().use { load(it) }
     }
 }
-val hasReleaseSigning = keystorePropsFile.exists() &&
-    listOf("storeFile", "storePassword", "keyAlias", "keyPassword").all {
-        !keystoreProps.getProperty(it).isNullOrBlank()
-    }
+
+fun signingValue(propKey: String, envKey: String): String? =
+    keystoreProps.getProperty(propKey)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: System.getenv(envKey)?.trim()?.takeIf { it.isNotEmpty() }
+
+val releaseStorePath = signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
+val releaseStorePassword = signingValue("storePassword", "KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingValue("keyAlias", "KEY_ALIAS")
+val releaseKeyPassword = signingValue("keyPassword", "KEY_PASSWORD")
+
+val hasReleaseSigning = releaseStorePath != null &&
+    releaseStorePassword != null &&
+    releaseKeyAlias != null &&
+    releaseKeyPassword != null
 
 android {
     namespace = "com.handoff.app"
@@ -36,17 +46,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    if (hasReleaseSigning) {
+    if (releaseStorePath != null &&
+        releaseStorePassword != null &&
+        releaseKeyAlias != null &&
+        releaseKeyPassword != null
+    ) {
+        val storePathNonNull: String = releaseStorePath
+        val storePassNonNull: String = releaseStorePassword
+        val aliasNonNull: String = releaseKeyAlias
+        val keyPassNonNull: String = releaseKeyPassword
         signingConfigs {
             create("release") {
-                val configuredPath = keystoreProps.getProperty("storeFile").trim()
-                val resolvedStoreFile = File(configuredPath).let { candidate ->
-                    if (candidate.isAbsolute) candidate else rootProject.file(configuredPath)
+                val resolvedStoreFile = File(storePathNonNull).let { candidate ->
+                    if (candidate.isAbsolute) candidate else rootProject.file(storePathNonNull)
                 }
                 storeFile = resolvedStoreFile
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
+                storePassword = storePassNonNull
+                keyAlias = aliasNonNull
+                keyPassword = keyPassNonNull
             }
         }
     }
@@ -55,8 +72,10 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            if (hasReleaseSigning) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                null
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

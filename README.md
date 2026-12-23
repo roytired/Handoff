@@ -1,5 +1,7 @@
 # Handoff
 
+[![CI](https://github.com/roytired/Handoff/actions/workflows/ci.yml/badge.svg)](https://github.com/roytired/Handoff/actions/workflows/ci.yml)
+
 **Handoff** is an offline-first Android pass-and-play party game suite built around a minimalist dark hardware aesthetic. Zero accounts, zero backend, zero internet permissions — just pick a game, tap, and pass the phone.
 
 ## Games
@@ -32,8 +34,13 @@
 # Build debug APK
 .\gradlew.bat assembleDebug
 
-# Build R8-minified release APK (signs automatically if root keystore.properties is present)
+# Build R8-minified release APK (signs automatically if keystore.properties or env vars are set)
 .\gradlew.bat assembleRelease
 ```
 
-To sign release builds locally, place an untracked `keystore.properties` file at the project root with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`.
+## CI/CD & Automated Releases
+
+- **CI (`.github/workflows/ci.yml`):** Runs Android Lint, JVM unit tests (default + `tr_TR` locale), and debug APK assembly on pushes/PRs to `main`, uploading the debug APK and reports as artifacts.
+- **Releases (`.github/workflows/release.yml`):** Pushing a tag matching `v*` (e.g., `git tag v1.0.1 && git push origin v1.0.1`) runs lint + tests, decodes the release keystore into `$RUNNER_TEMP`, builds and verifies the signed R8 APK, and publishes `Handoff-<tag>.apk` as a GitHub Release.
+  - Configure repository secrets: `ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+  - For local signed builds, place an untracked `keystore.properties` file (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) at the project root. Forks without signing credentials still build cleanly with `signingConfig = null`.
